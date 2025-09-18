@@ -1,0 +1,42 @@
+    def populate_map(self):
+        regions_data = {
+            "Region-A": [(100, 50), (300, 40), (280, 200), (80, 180)],
+            "Region-B": [(320, 50), (550, 80), (500, 220), (310, 210)],
+            "Region-C": [(80, 200), (280, 220), (250, 400), (50, 380)],
+            "Region-D": [(310, 230), (500, 240), (480, 420), (280, 420)]
+        }
+
+        # 디버깅을 위해 QObject의 정보를 미리 확인합니다.
+        import inspect
+        print("--- DEBUG INFO ---")
+        print(f"QObject base class: {QObject}")
+        print(f"QObject.__init__ signature: {inspect.signature(QObject.__init__)}")
+        print("------------------")
+
+        for name, coords in regions_data.items():
+            polygon = QPolygonF([QPointF(x, y) for x, y in coords])
+            
+            # 에러 발생 지점을 특정하고 변수 상태를 확인하기 위한 디버깅 블록
+            print(f"\nAttempting to create item: '{name}'")
+            print(f"Type of 'polygon' variable: {type(polygon)}")
+            print(f"Type of 'name' variable: {type(name)}")
+
+            try:
+                # 바로 이 라인에서 에러가 발생합니다.
+                region_item = ClickableRegionItem(polygon, name)
+                
+                # 성공 시 메시지 출력
+                print(f"Successfully created '{name}'")
+                
+                # 성공한 경우에만 시그널 연결 및 아이템 추가
+                region_item.clicked.connect(self.on_region_clicked)
+                self.scene.addItem(region_item)
+
+            except TypeError as e:
+                # 에러 발생 시 모든 정보를 출력하고 멈추지 않음
+                print("\n--- !!! CRITICAL TYPE ERROR CAUGHT !!! ---")
+                print(f"Failed to create item: '{name}'")
+                print(f"ERROR MESSAGE: {e}")
+                print("This error means QObject's constructor received an unexpected argument type.")
+                print("------------------------------------------\n")
+                # 에러가 발생해도 다음 루프를 계속 진행합니다.
